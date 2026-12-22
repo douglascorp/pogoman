@@ -354,6 +354,34 @@
     }
     .timed-notification.complete::after { display: none; }
 
+    .second-timed-notification {
+      position: absolute;
+      z-index: 6;
+      left: 12px;
+      top: 50%;
+      width: min(34%, 300px);
+      min-height: 46px;
+      transform: translateY(-50%);
+      padding: 8px 10px;
+      border: 2px solid #ff5265;
+      color: #f5f2d0;
+      background: #10172cf2;
+      font-size: clamp(10px, 1.2vw, 14px);
+      line-height: 1.35;
+      text-align: center;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+    }
+
+    .second-timed-notification[hidden] { display: none; }
+    .second-timed-notification.complete::after { display: none; }
+    .second-timed-notification::after {
+      content: "▌";
+      color: #ff5265;
+      animation: timer-pulse .6s steps(2, end) infinite;
+    }
+
     .test-phase-indicator {
       width: 100%;
       margin-top: 10px;
@@ -873,7 +901,8 @@
               <button type="button" data-test-time="2821">47:01</button>
               <button type="button" data-test-time="2862">47:42</button>
               <button type="button" data-test-time="2940">49:00</button>
-              <button type="button" data-test-time="2989">49:49</button>
+              <button type="button" data-test-time="2979.5">49:39.5 Fade</button>
+              <button type="button" data-test-time="2989">49:49 Cutscene</button>
               <button type="button" data-test-time="3056">50:56</button>
               <button type="button" data-test-time="3081">51:21</button>
               <button type="button" data-test-time="3214">53:34</button>
@@ -903,6 +932,7 @@
             <div id="message-list"></div>
           </aside>
         </div>
+        <aside class="second-timed-notification" id="second-timed-notification" hidden aria-live="polite"></aside>
       </div>
     </section>
 
@@ -921,7 +951,7 @@
             <input id="music-volume" type="range" min="0" max="1" step="0.01" value="1">
           </label>
         </div>
-        <audio id="music" src="assets/the-angel.mp3" preload="metadata"></audio>
+        <audio id="music" src="assets/the-angel.mp3" preload="auto"></audio>
       </div>
       <div class="cheat-action" id="cheat-action">
         <button id="open-test-menu" type="button">Open test menu</button>
@@ -949,6 +979,7 @@
       const messageList = document.getElementById("message-list");
       const milestoneNotification = document.getElementById("milestone-notification");
       const timedNotification = document.getElementById("timed-notification");
+      const secondTimedNotification = document.getElementById("second-timed-notification");
       const levelStory = document.getElementById("level-story");
       const levelStoryHeading = document.getElementById("level-story-heading");
       const levelStoryCopy = document.getElementById("level-story-copy");
@@ -969,8 +1000,8 @@
       const FALSE_HOPE_START = 48 * 60 + 45;
       const FALSE_HOPE_FADE_START = 48 * 60 + 42;
       const FALSE_HOPE_FADE_END = FALSE_HOPE_START;
-      const BACKGROUND_FADE_START = 49 * 60 + 40;
-      const BACKGROUND_FADE_END = 49 * 60 + 47;
+      const BACKGROUND_FADE_START = 49 * 60 + 39.5;
+      const BACKGROUND_FADE_END = START_CUTSCENE;
       const CUTSCENE_HEADER_AT = 1;
       const CUTSCENE_TEXT_AT = 2;
       const CUTSCENE_GLITCH_AT = 5;
@@ -1171,8 +1202,8 @@
         { start: 30 * 60, end: 35 * 60, text: "Freezes and audio static become more frequent." },
         { start: 35 * 60, end: CORRUPTION_PAUSE_START, text: "Black Poké Balls start after 42 seconds; freezes and static continue." },
         { start: CORRUPTION_PAUSE_START, end: BLACKOUT_CORRUPTION_START, text: "Corruption pause: checkpoints from 40:00 through 49:24 intentionally look normal." },
-        { start: BLACKOUT_CORRUPTION_START, end: BACKGROUND_FADE_START, text: "Visual corruption returns gradually from 49:25 to 49:40." },
-        { start: BACKGROUND_FADE_START, end: START_CUTSCENE, text: "The background fades to black from 49:40; the cutscene begins at 49:49." },
+        { start: BLACKOUT_CORRUPTION_START, end: BACKGROUND_FADE_START, text: "Visual corruption returns gradually from 49:25 to 49:39.5." },
+        { start: BACKGROUND_FADE_START, end: START_CUTSCENE, text: "The background fades to black from 49:39.5; the cutscene begins at 49:49." },
         { start: START_CUTSCENE, end: STORY_UNLOCK, text: "49:49 cutscene: gameplay pauses for the soundtrack-timed notification." },
         { start: STORY_UNLOCK, end: LEVEL_80_UNLOCK, text: "Final five-minute phase: lane hazards and story events increase over time." },
         { start: LEVEL_80_UNLOCK, end: Infinity, text: "Final challenge: red tint, hazards, and timed glitch popups." }
@@ -1559,24 +1590,15 @@
       function updateSecondTimedNotification(time) {
         if (!started || ended || time < SECOND_TIMED_NOTIFICATION_START || time >= SECOND_TIMED_NOTIFICATION_END) {
           if (time >= TIMED_NOTIFICATION_START && time < TIMED_NOTIFICATION_END) return;
-          timedNotification.hidden = true;
-          timedNotification.textContent = "";
-          timedNotification.classList.remove("complete");
+          secondTimedNotification.hidden = true;
+          secondTimedNotification.textContent = "";
+          secondTimedNotification.classList.remove("complete");
           return;
         }
 
         const elapsed = time - SECOND_TIMED_NOTIFICATION_START;
         const segmentDuration = 3;
-        if (elapsed >= segmentDuration * SECOND_TIMED_NOTIFICATION_MESSAGES.length) {
-          timedNotification.hidden = true;
-          timedNotification.textContent = "";
-          timedNotification.classList.remove("complete");
-          return;
-        }
-        const segmentIndex = Math.min(
-          SECOND_TIMED_NOTIFICATION_MESSAGES.length - 1,
-          Math.floor(elapsed / segmentDuration)
-        );
+        const segmentIndex = Math.floor(elapsed / segmentDuration) % SECOND_TIMED_NOTIFICATION_MESSAGES.length;
         const segmentElapsed = elapsed - segmentIndex * segmentDuration;
         const message = SECOND_TIMED_NOTIFICATION_MESSAGES[segmentIndex];
         const typeDuration = Math.min(.8, segmentDuration * .27);
@@ -1584,9 +1606,9 @@
           ? Math.floor(message.length * segmentElapsed / typeDuration)
           : message.length;
 
-        timedNotification.hidden = false;
-        timedNotification.textContent = message.slice(0, characterCount);
-        timedNotification.classList.toggle("complete", characterCount >= message.length);
+        secondTimedNotification.hidden = false;
+        secondTimedNotification.textContent = message.slice(0, characterCount);
+        secondTimedNotification.classList.toggle("complete", characterCount >= message.length);
       }
 
       function updateStaticAudio(time, progression) {
@@ -2134,8 +2156,6 @@
         ended = false;
         won = false;
         music.pause();
-        music.currentTime = timestamp;
-        lastMusicTime = timestamp;
         musicToggle.disabled = false;
         updateLevelEnvironment(timestamp);
         level = isFinalChallenge ? 79 : isCutscene ? 70 : 1;
@@ -2181,9 +2201,18 @@
         testPhaseIndicator.hidden = !checkpointNote;
         addMessage(`Checkpoint ${formatTime(timestamp)} loaded.`, "good");
         updateHud();
-        music.play().catch(() => {
-          addMessage("Press Play Soundtrack to continue.", "bad");
-        });
+        const resumeAfterSeek = () => {
+          lastMusicTime = music.currentTime || timestamp;
+          music.play().catch(() => {
+            addMessage("Press Play Soundtrack to continue.", "bad");
+          });
+        };
+        if (Math.abs(music.currentTime - timestamp) < .05 && !music.seeking) {
+          resumeAfterSeek();
+        } else {
+          music.addEventListener("seeked", resumeAfterSeek, { once: true });
+          music.currentTime = timestamp;
+        }
       }
 
       function loadNearLevel80TestPoint() {
