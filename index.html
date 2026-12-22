@@ -109,6 +109,10 @@
     }
 
     .fullscreen-button {
+      position: absolute;
+      z-index: 6;
+      right: 12px;
+      top: 110px;
       display: grid;
       width: 30px;
       height: 30px;
@@ -153,6 +157,11 @@
     .level-glitched {
       color: #ff5265 !important;
       text-shadow: -2px 0 #b947e8, 2px 0 #f5f2d0;
+    }
+
+    .level-stop {
+      color: #ff5265;
+      font-weight: 700;
     }
 
     .story-timer {
@@ -244,7 +253,7 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 8px;
-      width: min(24%, 280px);
+      width: min(75%, 420px);
       pointer-events: none;
     }
 
@@ -297,6 +306,54 @@
 
     .message-center .bad { color: #ff8291; }
     .message-center .good { color: #a7f0a3; }
+
+    .milestone-notification {
+      width: 100%;
+      max-height: 46%;
+      overflow: hidden;
+      padding: 7px;
+      border: 2px solid #ff5265;
+      color: #f5f2d0;
+      background: #10172cf2;
+      font-size: clamp(7px, .78vw, 9px);
+      line-height: 1.32;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .milestone-notification[hidden] { display: none; }
+    .milestone-notification[hidden]::after { display: none; }
+    .milestone-notification::after {
+      content: "▌";
+      color: #ff5265;
+      animation: timer-pulse .6s steps(2, end) infinite;
+    }
+    .milestone-notification.complete::after { display: none; }
+
+    .timed-notification {
+      width: 100%;
+      height: 150px;
+      max-height: 150px;
+      overflow: hidden;
+      padding: 7px;
+      border: 2px solid #ff5265;
+      color: #f5f2d0;
+      background: #10172cf2;
+      font-size: clamp(8px, .9vw, 10px);
+      line-height: 1.28;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .timed-notification[hidden] { display: none; }
+    .timed-notification[hidden]::after { display: none; }
+    .timed-notification::after {
+      content: "▌";
+      color: #ff5265;
+      animation: timer-pulse .6s steps(2, end) infinite;
+    }
+    .timed-notification.complete::after { display: none; }
+
     .test-phase-indicator {
       width: 100%;
       margin-top: 10px;
@@ -621,24 +678,20 @@
       line-height: 1.55;
     }
 
-    .catch-action {
+    .controls[hidden],
+    .catch-action span,
+    #audio-hint,
+    .test-phase-indicator {
+      display: none !important;
+    }
+
+    .external-controls {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 12px;
+      justify-content: space-evenly;
+      flex-wrap: nowrap;
+      gap: 24px;
       margin-top: 12px;
-    }
-
-    .catch-action button {
-      min-width: 190px;
-      border-color: #ffc857;
-      color: #10172c;
-      background: #ffc857;
-    }
-
-    .catch-action span {
-      color: #c4cbd7;
-      font-size: 11px;
     }
 
     .audio-row {
@@ -646,7 +699,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-top: 12px;
+      margin-top: 0;
     }
 
     .audio-controls {
@@ -678,7 +731,7 @@
 
     audio { display: none; }
 
-    .cheat-action { display: none; margin-top: 12px; text-align: right; }
+    .cheat-action { display: none; margin-top: 0; text-align: right; }
     .cheat-action.visible { display: block; }
     .cheat-action button { margin-left: 8px; padding: 7px 10px; font-size: 10px; }
 
@@ -717,18 +770,22 @@
       .message-center { padding: 6px; font-size: 8px; }
       .panel { padding: 10px; }
       .panel-card { padding: 15px 12px; }
-      .catch-action { flex-direction: column; gap: 7px; }
-      .audio-row { align-items: stretch; flex-direction: column; }
+      .external-controls { gap: 12px; }
+      .audio-row { align-items: center; }
       .audio-controls { justify-content: space-between; }
     }
   </style>
 </head>
 <body>
   <main class="cabinet">
-    <h1 class="brand">POKEMON GO MAN</h1>
     <section class="screen" aria-label="Pokemon GO Man game screen">
       <div class="playfield">
         <canvas id="game" width="960" height="600" aria-label="Two-lane catching game"></canvas>
+        <button class="fullscreen-button" id="fullscreen-button" type="button" aria-label="Enter fullscreen">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"></path>
+          </svg>
+        </button>
 
         <div class="final-glitch-overlay" id="final-glitch-overlay" aria-hidden="true">
           <span id="final-glitch-text"></span>
@@ -812,9 +869,21 @@
               <button type="button" data-test-time="2100">35:00</button>
               <button type="button" data-test-time="2400">40:00</button>
               <button type="button" data-test-time="2700">45:00</button>
+              <button type="button" data-test-time="2910">48:30</button>
+              <button type="button" data-test-time="2821">47:01</button>
+              <button type="button" data-test-time="2862">47:42</button>
               <button type="button" data-test-time="2940">49:00</button>
               <button type="button" data-test-time="2989">49:49</button>
+              <button type="button" data-test-time="3056">50:56</button>
+              <button type="button" data-test-time="3081">51:21</button>
               <button type="button" data-test-time="3214">53:34</button>
+              <button type="button" data-milestone-level="10">Before Level 10</button>
+              <button type="button" data-milestone-level="20">Before Level 20</button>
+              <button type="button" data-milestone-level="30">Before Level 30</button>
+              <button type="button" data-milestone-level="40">Before Level 40</button>
+              <button type="button" data-milestone-level="50">Before Level 50</button>
+              <button type="button" data-milestone-level="60">Before Level 60</button>
+              <button type="button" data-milestone-level="70">Before Level 70</button>
               <button type="button" id="near-level-80-test">Near Level 80</button>
               <button type="button" id="near-victory-test">5 Seconds Before Victory</button>
               <button class="secondary" id="close-test-menu" type="button">Close menu</button>
@@ -827,11 +896,8 @@
           <p id="level-story-copy"></p>
         </aside>
         <div class="message-stack">
-          <button class="fullscreen-button" id="fullscreen-button" type="button" aria-label="Enter fullscreen">
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"></path>
-            </svg>
-          </button>
+          <aside class="milestone-notification" id="milestone-notification" hidden aria-live="polite"></aside>
+          <aside class="timed-notification" id="timed-notification" hidden aria-live="polite"></aside>
           <aside class="message-center" id="messages" aria-live="polite">
             <b>MESSAGE CENTER</b>
             <div id="message-list"></div>
@@ -840,29 +906,26 @@
       </div>
     </section>
 
-    <div class="test-phase-indicator" id="test-phase-indicator" hidden aria-live="polite"></div>
-
-    <div class="controls">
-      <span>← / → Switch lanes · Press toward a nearby Pokestop for 3–7 balls</span>
+    <div class="controls" hidden>
+      <span>← / → Switch lanes · Press toward a nearby Pokestop for 1–3 balls</span>
       <span>Avoid cars and road hazards</span>
     </div>
-    <div class="catch-action">
-      <button id="catch-button" type="button">Catch Pokemon</button>
-      <span>Press SPACE or click it when it reaches you in the same lane</span>
-    </div>
-    <div class="audio-row">
-      <span id="audio-hint" class="credits">Start the game to begin the soundtrack.</span>
-      <div class="audio-controls">
-        <button id="music-toggle" type="button" disabled>Play soundtrack</button>
-        <label class="volume-control" for="music-volume">
-          Volume
-          <input id="music-volume" type="range" min="0" max="1" step="0.01" value="1">
-        </label>
+    <div class="test-phase-indicator" id="test-phase-indicator" hidden aria-live="polite"></div>
+    <div class="external-controls">
+      <div class="audio-row">
+        <span id="audio-hint" class="credits" hidden>Start the game to begin the soundtrack.</span>
+        <div class="audio-controls">
+          <button id="music-toggle" type="button" disabled>Play soundtrack</button>
+          <label class="volume-control" for="music-volume">
+            Volume
+            <input id="music-volume" type="range" min="0" max="1" step="0.01" value="1">
+          </label>
+        </div>
+        <audio id="music" src="assets/the-angel.mp3" preload="metadata"></audio>
       </div>
-      <audio id="music" src="assets/the-angel.mp3" preload="metadata"></audio>
-    </div>
-    <div class="cheat-action" id="cheat-action">
-      <button id="open-test-menu" type="button">Open test menu</button>
+      <div class="cheat-action" id="cheat-action">
+        <button id="open-test-menu" type="button">Open test menu</button>
+      </div>
     </div>
   </main>
 
@@ -884,6 +947,8 @@
       const hud = document.getElementById("hud");
       const messagesPanel = document.getElementById("messages");
       const messageList = document.getElementById("message-list");
+      const milestoneNotification = document.getElementById("milestone-notification");
+      const timedNotification = document.getElementById("timed-notification");
       const levelStory = document.getElementById("level-story");
       const levelStoryHeading = document.getElementById("level-story-heading");
       const levelStoryCopy = document.getElementById("level-story-copy");
@@ -901,6 +966,9 @@
       const START_CUTSCENE = 49 * 60 + 49;
       const CORRUPTION_PAUSE_START = 40 * 60;
       const BLACKOUT_CORRUPTION_START = 49 * 60 + 25;
+      const FALSE_HOPE_START = 48 * 60 + 45;
+      const FALSE_HOPE_FADE_START = 48 * 60 + 42;
+      const FALSE_HOPE_FADE_END = FALSE_HOPE_START;
       const BACKGROUND_FADE_START = 49 * 60 + 40;
       const BACKGROUND_FADE_END = 49 * 60 + 47;
       const CUTSCENE_HEADER_AT = 1;
@@ -913,6 +981,10 @@
       const FINAL_GLITCH_OFFSET = 6;
       const FINAL_GLITCH_DURATION = 1;
       const FIRST_CORRUPTED_POPUP_AT = 47 * 60 + 30;
+      const TIMED_NOTIFICATION_START = 47 * 60 + 1;
+      const TIMED_NOTIFICATION_END = 47 * 60 + 42;
+      const SECOND_TIMED_NOTIFICATION_START = 50 * 60 + 56;
+      const SECOND_TIMED_NOTIFICATION_END = 51 * 60 + 21;
       const FINAL_HAZARD_INTERVAL_MIN = 1.55;
       const FINAL_HAZARD_INTERVAL_MAX = 1.9;
       const FINAL_HAZARD_CLEARANCE = .2;
@@ -926,8 +998,8 @@
         { start: 30 * 60, end: 35 * 60, level: 6, visual: .045, freeze: 12, static: 34 },
         { start: 35 * 60, end: 40 * 60, level: 7, visual: .055, freeze: 9, static: 26, blackBall: 42 },
         { start: 40 * 60, end: 45 * 60, level: 8, visual: .07, freeze: 7, static: 19, blackBall: 24 },
-        { start: 45 * 60, end: 49 * 60, level: 9, visual: .12, freeze: 5, static: 12, blackBall: 12 },
-        { start: 49 * 60, end: START_CUTSCENE, level: 10, visual: .08, static: 5, connection: true },
+        { start: 45 * 60, end: FALSE_HOPE_START, level: 9, visual: .12, freeze: 5, static: 12, blackBall: 12 },
+        { start: FALSE_HOPE_START, end: START_CUTSCENE, level: 10, visual: .08, static: 5, connection: true },
       ];
       const PHASE_2_START = 50 * 60 + 30;
       const PHASE_3_START = 51 * 60;
@@ -1053,7 +1125,7 @@
           terrain: "mountain", details: { primary: "#4b4b47", accent: "#96907e" }
         },
         {
-          id: "indigo-plateau", number: 10, name: "Indigo Plateau", start: 45 * 60, end: 49 * 60,
+          id: "indigo-plateau", number: 10, name: "Indigo Plateau", start: 45 * 60, end: FALSE_HOPE_START,
           story: "The Pokémon League was within reach. Surely, nothing could stand between him and the end.",
           palette: {
             sky: "#3a417a", ground: "#4c496e", roadside: "#353b64", road: "#3f4058",
@@ -1063,7 +1135,7 @@
           terrain: "plateau", details: { primary: "#514878", accent: "#d7b75f" }
         },
         {
-          id: "false-hope", number: 11, name: "False Hope", start: 49 * 60, end: START_CUTSCENE,
+          id: "false-hope", number: 11, name: "False Hope", start: FALSE_HOPE_START, end: START_CUTSCENE,
           story: "But Niantic had other plans.",
           palette: VIRIDIAN_PALETTE, terrain: "fields", details: { primary: "#39734c", accent: "#a6ce83" }
         }
@@ -1191,6 +1263,47 @@
       let previousEnvironmentPalette = null;
       let levelThemeTransitionStartedAt = 0;
       let levelTitleUntil = 0;
+      let milestoneTypingTimeout = null;
+      let milestoneActive = false;
+      let milestoneCurrentText = null;
+      const milestoneQueue = [];
+      const notifiedMilestones = new Set();
+
+      const MILESTONE_NOTIFICATIONS = {
+        10: "LEVEL 10 — TRAINER RECOGNITION\nNIANTIC NOTIFICATION\n\nCongratulations, Trainer!\n\nYou've reached Level 10. Your journey is just beginning.\n\nKeep exploring. There's so much more to discover!\n\n— NIANTIC",
+        20: "LEVEL 20 — CONTINUED PROGRESS\nNIANTIC NOTIFICATION\n\nWell done, Trainer!\n\nYou've reached Level 20. Your dedication to exploration has not gone unnoticed.\n\nKeep up the excellent work!\n\n— NIANTIC",
+        30: "LEVEL 30 — EXTENDED ACTIVITY\nNIANTIC NOTIFICATION\n\nTrainer,\n\nYou've reached Level 30. Your activity has exceeded our initial expectations.\n\nWe appreciate your continued participation.\n\n— NIANTIC",
+        40: "LEVEL 40 — PERFORMANCE REVIEW\nNIANTIC SYSTEM MESSAGE\n\nTrainer,\n\nYou've reached Level 40.\n\nYour session has been active for an extended period of time.\n\nPlease continue enjoying your experience.\n\n— NIANTIC",
+        50: "LEVEL 50 — ACCOUNT STATUS\nNIANTIC SYSTEM MESSAGE\n\nTrainer,\n\nYou've reached Level 50.\n\nYour continued activity has been noted.\n\nWe appreciate your dedication to the experience.\n\n— NIANTIC",
+        60: "LEVEL 60 — ACTIVITY INQUIRY\nNIANTIC SYSTEM MESSAGE\n\nTrainer,\n\nYou've reached Level 60.\n\nMay we ask what keeps you going?\n\nWhat are you hoping to accomplish?\n\nThere is no need to continue beyond this point.\n\n— NIANTIC",
+        70: "LEVEL 70 — FOLLOW-UP INQUIRY\nNIANTIC SYSTEM MESSAGE\n\nTrainer,\n\nYou've reached Level 70.\n\nWe noticed you have continued despite having already accomplished so much.\n\nWhy are you still here?\n\nWhat exactly are you looking for?\n\n— NIANTIC"
+      };
+
+      const TIMED_NOTIFICATION_SEGMENTS = [
+        { text: "NIANTIC SYSTEM NOTIFICATION\n\n", charMs: 50 },
+        { text: "Trainer,\n\n", charMs: 50 },
+        { text: "You've been playing for quite some time now.\n\n", charMs: 50 },
+        { text: "Have you considered how long you've been away?\n\n", charMs: 50 },
+        { text: "Do you miss your family?\n\n", charMs: 110 },
+        { text: "Do you miss your friends?\n\n", charMs: 50 },
+        { text: "When was the last time you spoke to them?\n\n", charMs: 110 },
+        { text: "They must be wondering where you've gone.\n\n", charMs: 50 },
+        { text: "Surely there are people waiting for you.\n\n", charMs: 50 },
+        { text: "People who would like to see you again.\n\n", charMs: 50 },
+        { text: "Is this really worth leaving them behind?\n\n", charMs: 50 },
+        { text: "You've caught enough Pokémon, Trainer.\n\n", charMs: 50 },
+        { text: "You've travelled far enough.\n\n", charMs: 50 },
+        { text: "Please.\n\n", charMs: 50 },
+        { text: "Go home.\n\n", charMs: 50 },
+        { text: "CLOSE THE APPLICATION.\n\n", charMs: 50 },
+        { text: "— NIANTIC", charMs: 50 }
+      ];
+
+      const SECOND_TIMED_NOTIFICATION_MESSAGES = [
+        "STOP",
+        "CLOSE THE APP",
+        "WE KNOW WHERE YOU ARE"
+      ];
 
       const discouraging = [
         "Connection unstable...",
@@ -1218,7 +1331,7 @@
         if (currentLevel < 30) return Math.ceil((260 + (currentLevel - 10) * 14) * 1.13);
         if (currentLevel < 70) return Math.ceil((450 + (currentLevel - 30) * 10) * 1.13);
         if (currentLevel < 79) return 300 + (currentLevel - 70) * 80;
-        return 6500;
+        return 7000;
       };
 
       function getLevelAtTime(songTime) {
@@ -1272,9 +1385,14 @@
         activeEnvironmentLevel = levelConfig;
         levelThemeTransitionStartedAt = levelConfig ? levelConfig.start : START_CUTSCENE;
         if (levelConfig) {
-          levelTitleElement.textContent = `LEVEL ${levelConfig.number} - ${levelConfig.name}`;
-          levelTitleUntil = songTime + 2.5;
-          levelTitleElement.hidden = false;
+          if (levelConfig.id === "false-hope") {
+            levelTitleUntil = songTime;
+            levelTitleElement.hidden = true;
+          } else {
+            levelTitleElement.textContent = `LEVEL ${levelConfig.number} - ${levelConfig.name}`;
+            levelTitleUntil = songTime + 2.5;
+            levelTitleElement.hidden = false;
+          }
         } else {
           levelTitleUntil = songTime;
           levelTitleElement.hidden = true;
@@ -1283,17 +1401,28 @@
 
       function updateLevelEnvironment(songTime) {
         applyLevelTheme(getLevelAtTime(songTime), songTime);
-        levelTitleElement.hidden = !activeEnvironmentLevel || songTime >= levelTitleUntil;
+        if (activeEnvironmentLevel && activeEnvironmentLevel.id === "false-hope") {
+          levelTitleElement.textContent = "";
+          levelTitleElement.hidden = true;
+        } else if (songTime >= 47 * 60 + 1 && songTime < 49 * 60) {
+          levelTitleElement.textContent = "";
+          levelTitleElement.hidden = true;
+        } else {
+          levelTitleElement.hidden = !activeEnvironmentLevel || songTime >= levelTitleUntil;
+        }
         const finalChallengeStory = started && !ended && songTime >= LEVEL_80_UNLOCK;
         const storyLevel = started && !ended && activeEnvironmentLevel && songTime < START_CUTSCENE
           ? activeEnvironmentLevel
           : null;
-        levelStory.hidden = !storyLevel && !finalChallengeStory;
+        const timedNotificationActive = songTime >= TIMED_NOTIFICATION_START && songTime < TIMED_NOTIFICATION_END;
+        levelStory.hidden = timedNotificationActive || (!storyLevel && !finalChallengeStory);
         if (finalChallengeStory) {
           levelStoryHeading.textContent = "FINAL CHALLENGE";
           levelStoryCopy.textContent = "But he was filled with determination.";
         } else if (storyLevel) {
-          levelStoryHeading.textContent = `LEVEL ${storyLevel.number} - ${storyLevel.name}`;
+          levelStoryHeading.textContent = storyLevel.id === "false-hope"
+            ? ""
+            : `LEVEL ${storyLevel.number} - ${storyLevel.name}`;
           levelStoryCopy.textContent = storyLevel.story;
         }
       }
@@ -1313,6 +1442,151 @@
           line.textContent = item.text;
           messageList.appendChild(line);
         }
+      }
+
+      function processMilestoneNotifications() {
+        const time = music.currentTime || 0;
+        if (time >= TIMED_NOTIFICATION_START && time < TIMED_NOTIFICATION_END) return;
+        if (time >= SECOND_TIMED_NOTIFICATION_START && time < SECOND_TIMED_NOTIFICATION_END) return;
+        if (milestoneActive || milestoneQueue.length === 0) return;
+        milestoneActive = true;
+        const text = milestoneQueue.shift();
+        milestoneCurrentText = text;
+        let index = 0;
+        milestoneNotification.hidden = false;
+        milestoneNotification.classList.remove("complete");
+        milestoneNotification.textContent = "";
+
+        const typeNext = () => {
+          if (index < text.length) {
+            milestoneNotification.textContent += text[index];
+            index += 1;
+            milestoneTypingTimeout = window.setTimeout(typeNext, 18);
+            return;
+          }
+
+          milestoneNotification.classList.add("complete");
+          milestoneTypingTimeout = window.setTimeout(() => {
+            milestoneNotification.hidden = true;
+            milestoneNotification.textContent = "";
+            milestoneActive = false;
+            milestoneCurrentText = null;
+            milestoneTypingTimeout = null;
+            processMilestoneNotifications();
+          }, 3200);
+        };
+
+        typeNext();
+      }
+
+      function queueMilestoneNotification(levelReached) {
+        if (!MILESTONE_NOTIFICATIONS[levelReached] || notifiedMilestones.has(levelReached)) return;
+        notifiedMilestones.add(levelReached);
+        milestoneQueue.push(MILESTONE_NOTIFICATIONS[levelReached]);
+        processMilestoneNotifications();
+      }
+
+      function resetMilestoneNotifications() {
+        if (milestoneTypingTimeout !== null) window.clearTimeout(milestoneTypingTimeout);
+        milestoneTypingTimeout = null;
+        milestoneQueue.length = 0;
+        milestoneActive = false;
+        notifiedMilestones.clear();
+        milestoneNotification.hidden = true;
+        milestoneNotification.textContent = "";
+        milestoneNotification.classList.remove("complete");
+      }
+
+      function updateTimedNotification(time) {
+        if (!started || ended || time < TIMED_NOTIFICATION_START || time >= TIMED_NOTIFICATION_END) {
+          timedNotification.hidden = true;
+          timedNotification.textContent = "";
+          timedNotification.classList.remove("complete");
+          if (milestoneQueue.length > 0) processMilestoneNotifications();
+          return;
+        }
+
+        if (milestoneActive) {
+          if (milestoneTypingTimeout !== null) window.clearTimeout(milestoneTypingTimeout);
+          milestoneTypingTimeout = null;
+          if (milestoneCurrentText) milestoneQueue.unshift(milestoneCurrentText);
+          milestoneCurrentText = null;
+          milestoneActive = false;
+          milestoneNotification.hidden = true;
+          milestoneNotification.textContent = "";
+          milestoneNotification.classList.remove("complete");
+        }
+
+        const elapsed = time - TIMED_NOTIFICATION_START;
+        const elapsedMs = elapsed * 1000;
+        let output = "";
+        let segmentStartMs = 0;
+        let completed = true;
+
+        for (const segment of TIMED_NOTIFICATION_SEGMENTS) {
+          const segmentDurationMs = segment.text.length * segment.charMs;
+          const segmentEndMs = segmentStartMs + segmentDurationMs;
+          if (elapsedMs >= segmentEndMs) {
+            output += segment.text;
+            segmentStartMs = segmentEndMs;
+            continue;
+          }
+
+          completed = false;
+          const progress = segmentDurationMs > 0
+            ? Math.max(0, Math.min(1, (elapsedMs - segmentStartMs) / segmentDurationMs))
+            : 1;
+          output += segment.text.slice(0, Math.floor(segment.text.length * progress));
+          break;
+        }
+
+        timedNotification.hidden = false;
+        timedNotification.textContent = output;
+        let visibleOutput = output;
+        const maxVisibleHeight = timedNotification.clientHeight;
+        if (timedNotification.scrollHeight > maxVisibleHeight) {
+          while (visibleOutput.length > 0 && timedNotification.scrollHeight > maxVisibleHeight) {
+            const newlineIndex = visibleOutput.indexOf("\n");
+            visibleOutput = newlineIndex >= 0
+              ? visibleOutput.slice(newlineIndex + 1)
+              : visibleOutput.slice(1);
+            timedNotification.textContent = visibleOutput;
+          }
+        }
+        timedNotification.classList.toggle("complete", completed);
+      }
+
+      function updateSecondTimedNotification(time) {
+        if (!started || ended || time < SECOND_TIMED_NOTIFICATION_START || time >= SECOND_TIMED_NOTIFICATION_END) {
+          if (time >= TIMED_NOTIFICATION_START && time < TIMED_NOTIFICATION_END) return;
+          timedNotification.hidden = true;
+          timedNotification.textContent = "";
+          timedNotification.classList.remove("complete");
+          return;
+        }
+
+        const elapsed = time - SECOND_TIMED_NOTIFICATION_START;
+        const segmentDuration = 3;
+        if (elapsed >= segmentDuration * SECOND_TIMED_NOTIFICATION_MESSAGES.length) {
+          timedNotification.hidden = true;
+          timedNotification.textContent = "";
+          timedNotification.classList.remove("complete");
+          return;
+        }
+        const segmentIndex = Math.min(
+          SECOND_TIMED_NOTIFICATION_MESSAGES.length - 1,
+          Math.floor(elapsed / segmentDuration)
+        );
+        const segmentElapsed = elapsed - segmentIndex * segmentDuration;
+        const message = SECOND_TIMED_NOTIFICATION_MESSAGES[segmentIndex];
+        const typeDuration = Math.min(.8, segmentDuration * .27);
+        const characterCount = segmentElapsed < typeDuration
+          ? Math.floor(message.length * segmentElapsed / typeDuration)
+          : message.length;
+
+        timedNotification.hidden = false;
+        timedNotification.textContent = message.slice(0, characterCount);
+        timedNotification.classList.toggle("complete", characterCount >= message.length);
       }
 
       function updateStaticAudio(time, progression) {
@@ -1361,6 +1635,7 @@
       function resetGame() {
         window.clearInterval(endingTyping);
         window.clearTimeout(shutdownSoundTimeout);
+        resetMilestoneNotifications();
         deathStartedAt = null;
         victoryStartedAt = null;
         if (staticGain && audioContext) {
@@ -1450,9 +1725,11 @@
         const needed = xpNeeded(level);
         const cap = music.currentTime < STORY_UNLOCK ? 70 : music.currentTime < LEVEL_80_UNLOCK ? 79 : 80;
         const capped = level >= cap && level < 80;
-        document.getElementById("xp-label").textContent = level >= 80
+        const xpLabel = document.getElementById("xp-label");
+        xpLabel.textContent = level >= 80
           ? "LEVEL COMPLETE"
-          : capped ? `LEVEL ${cap} CAP` : `${xp} / ${needed} XP`;
+          : capped ? "STOP" : `${xp} / ${needed} XP`;
+        xpLabel.classList.toggle("level-stop", capped);
         document.getElementById("xp-fill").style.width = `${level >= 80 ? 100 : capped ? 0 : Math.min(100, xp / needed * 100)}%`;
         document.getElementById("clock").textContent = formatTime(music.currentTime);
         document.getElementById("pace").textContent = speedMultiplier >= 6
@@ -1916,6 +2193,15 @@
         updateHud();
       }
 
+      function loadMilestoneTestPoint(targetLevel) {
+        resetMilestoneNotifications();
+        loadTestPoint(0, `Milestone test: reach Level ${targetLevel} to trigger its notification.`);
+        level = targetLevel - 1;
+        xp = Math.max(0, xpNeeded(level) - 100);
+        updateHud();
+        addMessage(`Level ${targetLevel} milestone test loaded; catch once to trigger it.`, "good");
+      }
+
       function loadNearVictoryTestPoint() {
         const duration = music.duration;
         if (!Number.isFinite(duration) || duration <= LEVEL_80_UNLOCK + 5) {
@@ -1947,6 +2233,7 @@
             xp -= xpNeeded(level);
             level += 1;
             addMessage(`LEVEL UP! You reached Level ${level}.`, "good");
+            queueMilestoneNotification(level);
           }
           if (level >= cap) xp = 0;
         }
@@ -1967,7 +2254,7 @@
         }
         if (closest < 0) return false;
         const stop = stops.splice(closest, 1)[0];
-        const found = 3 + Math.floor(Math.random() * 5);
+        const found = 1 + Math.floor(Math.random() * 3);
         balls += found;
         const restoredHeart = hearts < MAX_HEARTS && Math.random() < .01;
         if (restoredHeart) hearts += 1;
@@ -2418,6 +2705,12 @@
           }
         }
         drawBackgroundGlitches(time, horror, progression);
+        if (time >= FALSE_HOPE_FADE_START && time <= FALSE_HOPE_FADE_END) {
+          const fade = Math.min(1, (time - FALSE_HOPE_FADE_START) /
+            (FALSE_HOPE_FADE_END - FALSE_HOPE_FADE_START));
+          ctx.fillStyle = `rgba(0, 0, 0, ${fade})`;
+          ctx.fillRect(0, 0, W, H);
+        }
         if (time >= BACKGROUND_FADE_START && time < START_CUTSCENE) {
           const fade = Math.min(1, (time - BACKGROUND_FADE_START) / (BACKGROUND_FADE_END - BACKGROUND_FADE_START));
           ctx.fillStyle = `rgba(0, 0, 0, ${fade})`;
@@ -2950,6 +3243,8 @@
           return;
         }
         const time = music.currentTime || 0;
+        updateTimedNotification(time);
+        updateSecondTimedNotification(time);
         updateLevelEnvironment(time);
         const horror = getHorrorProfile(time);
         updateHorrorAudio(time, horror);
@@ -2991,6 +3286,8 @@
         }
         updateCutscene(time);
         updateFinalChallengeGlitch(time);
+        updateTimedNotification(time);
+        updateSecondTimedNotification(time);
         draw(time, progression);
         requestAnimationFrame(frame);
       }
@@ -3058,10 +3355,19 @@
         const isFullscreen = document.fullscreenElement === gameScreen;
         fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
       });
-      document.getElementById("catch-button").addEventListener("click", catchNearestPokemon);
       document.getElementById("open-test-menu").addEventListener("click", openTestMenu);
       document.querySelectorAll("[data-test-time]").forEach((button) => {
-        button.addEventListener("click", () => loadTestPoint(Number(button.dataset.testTime)));
+        button.addEventListener("click", () => {
+          const timestamp = Number(button.dataset.testTime);
+          if (timestamp === LEVEL_80_UNLOCK) {
+            loadNearLevel80TestPoint();
+            return;
+          }
+          loadTestPoint(timestamp);
+        });
+      });
+      document.querySelectorAll("[data-milestone-level]").forEach((button) => {
+        button.addEventListener("click", () => loadMilestoneTestPoint(Number(button.dataset.milestoneLevel)));
       });
       document.getElementById("near-level-80-test").addEventListener("click", loadNearLevel80TestPoint);
       document.getElementById("near-victory-test").addEventListener("click", loadNearVictoryTestPoint);
